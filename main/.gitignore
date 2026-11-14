@@ -35,10 +35,11 @@ yarn-error.log*
 !.env.production
 
 # cloudflare
-/.open-next/
+.vercel/
 .wrangler/
 .dev.vars*
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel

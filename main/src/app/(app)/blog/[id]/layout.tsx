@@ -9,6 +9,8 @@ type Post = {
   createdAt: number;
 };
 
+export const runtime = "edge";
+
 type Props = { params: Promise<{ id: string }>; children: React.ReactNode };
 
 const getPost = (id: string) => fetchPublic<Post>(`/blogs/${encodeURIComponent(id)}`);

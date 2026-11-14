@@ -1,8 +1,8 @@
 # IshvaraX — community site
 
-**A community for people who love to code.** Learn, collaborate and build real freelance projects together. This folder is the public website ([ishvarax.vivekthakurcse20509.workers.dev](https://ishvarax.vivekthakurcse20509.workers.dev)): open projects and applications, study materials, the blog, the team page, a showcase of apps the community has shipped, and the admin panel that manages all of it.
+**A community for people who love to code.** Learn, collaborate and build real freelance projects together. This folder is the public website ([ishvarax.pages.dev](https://ishvarax.pages.dev)): open projects and applications, study materials, the blog, the team page, a showcase of apps the community has shipped, and the admin panel that manages all of it.
 
-Built with Next.js 15 (App Router), Tailwind CSS v4 and a Material 3 design system, deployed to Cloudflare Workers with [OpenNext](https://opennext.js.org/cloudflare). Data comes from the FastAPI backend in [`../backend`](../backend), which also runs on Cloudflare Workers.
+Built with Next.js 15 (App Router), Tailwind CSS v4 and a Material 3 design system, deployed to Cloudflare Pages with [next-on-pages](https://github.com/cloudflare/next-on-pages). Data comes from the FastAPI backend in [`../backend`](../backend), which also runs on Cloudflare Workers.
 
 ## Quick start
 
@@ -19,17 +19,19 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Production build (also type-checks and lints) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run preview` | Build for Cloudflare and run it locally in workerd |
-| `npm run deploy` | Build for Cloudflare and deploy the `ishvarax` Worker |
+| `npm run preview` | Build for Cloudflare Pages and run it locally |
+| `npm run deploy` | Build for Cloudflare Pages and deploy the `ishvarax` project |
 
-**Deploy on Cloudflare Workers:**
+**Deploy on Cloudflare Pages:**
 
 ```bash
 npx wrangler login     # once
 npm run deploy
 ```
 
-Worker settings are in [main/wrangler.jsonc](main/wrangler.jsonc). `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_SITE_URL` are build-time values and live in [main/.env.production](main/.env.production); change them there (for example when a custom domain is added) and redeploy. If the site URL changes, also update `APP_BASE_URL` in the backend's `wrangler.jsonc` and the CORS `origins` list in `backend/src/main.py`.
+On Windows, `npm run deploy` needs Git Bash first on `PATH` (next-on-pages spawns `bash`; WSL's bash has no Node). From PowerShell: `$env:PATH = "C:\Program Files\Git\bin;$env:PATH"`.
+
+Pages settings are in [main/wrangler.jsonc](main/wrangler.jsonc). `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_SITE_URL` are build-time values and live in [main/.env.production](main/.env.production); change them there (for example when a custom domain is added) and redeploy. If the site URL changes, also update `APP_BASE_URL` in the backend's `wrangler.jsonc` and the CORS `origins` list in `backend/src/main.py`.
 
 Pages: `/` home · `/projects` · `/learnings` · `/blog` · `/login` · `/register` · `/profile` · `/reset-password` · `/admin` (sign in as `admin`).
 

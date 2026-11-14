@@ -5,6 +5,7 @@ type Post = { id: string; createdAt: number };
 type Project = { createdAt: number };
 
 export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
