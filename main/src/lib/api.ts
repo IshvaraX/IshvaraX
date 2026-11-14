@@ -38,7 +38,6 @@ export type RegisterPayload = {
   pan?: string;
   aadhaar?: string;
   upi_id?: string;
-  /** Not sent to /register; uploaded via /profile once signed in. */
   photo?: string;
   skills?: string[];
   language?: string;
@@ -67,7 +66,6 @@ export type ResetPasswordPayload = {
 
 export type TokenValidation = {
   valid: boolean;
-  /** Masked, e.g. "v***k@gmail.com" */
   email: string;
   expires_at: string;
 };
@@ -166,8 +164,6 @@ export function invalidateApiCache() {
   cache.clear();
 }
 
-// Fired when a request made with a session token is rejected with 401, i.e. the
-// token expired or was revoked (password change/reset, server-side format change).
 const sessionExpiredListeners = new Set<() => void>();
 
 export function onSessionExpired(cb: () => void) {

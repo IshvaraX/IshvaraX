@@ -2,7 +2,7 @@ import { excerpt, fetchPublic, siteConfig } from "@/lib/site";
 
 type Post = { id: string; title: string; content: string; tags: string[]; createdAt: number };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

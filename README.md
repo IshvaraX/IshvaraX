@@ -1,15 +1,15 @@
 # IshvaraX — community site
 
-**A community for people who love to code.** Learn, collaborate and build real freelance projects together. This folder is the public website ([ishvarax.vercel.app](https://ishvarax.vercel.app)): open projects and applications, study materials, the blog, the team page, a showcase of apps the community has shipped, and the admin panel that manages all of it.
+**A community for people who love to code.** Learn, collaborate and build real freelance projects together. This folder is the public website ([ishvarax.vivekthakurcse20509.workers.dev](https://ishvarax.vivekthakurcse20509.workers.dev)): open projects and applications, study materials, the blog, the team page, a showcase of apps the community has shipped, and the admin panel that manages all of it.
 
-Built with Next.js 15 (App Router), Tailwind CSS v4 and a Material 3 design system. Data comes from the FastAPI backend in [`../backend`](../backend).
+Built with Next.js 15 (App Router), Tailwind CSS v4 and a Material 3 design system, deployed to Cloudflare Workers with [OpenNext](https://opennext.js.org/cloudflare). Data comes from the FastAPI backend in [`../backend`](../backend), which also runs on Cloudflare Workers.
 
 ## Quick start
 
 ```bash
 cd main
 npm install
-echo NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 > .env.local   # your backend
+echo NEXT_PUBLIC_API_BASE_URL=http://localhost:8787 > .env.local   # your backend (`pywrangler dev`)
 npm run dev        # http://localhost:3000
 ```
 
@@ -19,8 +19,17 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Production build (also type-checks and lints) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run preview` | Build for Cloudflare and run it locally in workerd |
+| `npm run deploy` | Build for Cloudflare and deploy the `ishvarax` Worker |
 
-**Deploy on Vercel:** import the repo, set **Root Directory** to `main`, and add `NEXT_PUBLIC_API_BASE_URL=https://<your-backend>` (plus `NEXT_PUBLIC_SITE_URL` if the domain isn't `ishvarax.vercel.app`). Region and build settings are in [vercel.json](vercel.json).
+**Deploy on Cloudflare Workers:**
+
+```bash
+npx wrangler login     # once
+npm run deploy
+```
+
+Worker settings are in [main/wrangler.jsonc](main/wrangler.jsonc). `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_SITE_URL` are build-time values and live in [main/.env.production](main/.env.production); change them there (for example when a custom domain is added) and redeploy. If the site URL changes, also update `APP_BASE_URL` in the backend's `wrangler.jsonc` and the CORS `origins` list in `backend/src/main.py`.
 
 Pages: `/` home · `/projects` · `/learnings` · `/blog` · `/login` · `/register` · `/profile` · `/reset-password` · `/admin` (sign in as `admin`).
 

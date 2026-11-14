@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
-# Run the IshvaraX frontend (Next.js) and backend (FastAPI) locally.
-#
-#   ./dev.sh                     # both
-#   ./dev.sh --backend-only
-#   ./dev.sh --frontend-only
-#   ./dev.sh --api-port 8001 --web-port 3001
-#   BACKEND_DIR=/path/to/BACKEND ./dev.sh
-#
-# Backend: creates backend/.venv on first run, installs requirements.txt when it
-# changes, loads BACKEND/.env + .env.local and starts uvicorn with --reload.
-# Frontend: npm install if node_modules is missing, then `next dev` pointed at
-# the local API. Ctrl+C stops both.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,7 +10,22 @@ WEB_PORT="${WEB_PORT:-3000}"
 MODE="all"
 SKIP_INSTALL=0
 
-usage() { sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() {
+  cat <<'EOF'
+Run the IshvaraX frontend (Next.js) and backend (FastAPI) locally.
+
+  ./dev.sh                     # both
+  ./dev.sh --backend-only
+  ./dev.sh --frontend-only
+  ./dev.sh --api-port 8001 --web-port 3001
+  BACKEND_DIR=/path/to/BACKEND ./dev.sh
+
+Backend: creates backend/.venv on first run, installs requirements.txt when it
+changes, loads BACKEND/.env + .env.local and starts uvicorn with --reload.
+Frontend: npm install if node_modules is missing, then `next dev` pointed at
+the local API. Ctrl+C stops both.
+EOF
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -41,8 +44,6 @@ require() {
   command -v "$1" >/dev/null 2>&1 || { echo "error: '$1' not found on PATH. $2" >&2; exit 1; }
 }
 
-# KEY=value / KEY="value" / export KEY=value; comments and blank lines skipped.
-# Later calls override earlier ones, so call in reverse precedence order.
 load_env() {
   [[ -f "$1" ]] || return 0
   local line key val
@@ -62,14 +63,12 @@ load_env() {
 BACKEND_PID=""
 cleanup() {
   if [[ -n "$BACKEND_PID" ]] && kill -0 "$BACKEND_PID" 2>/dev/null; then
-    # uvicorn --reload forks a worker; take the children down too.
     command -v pkill >/dev/null 2>&1 && pkill -P "$BACKEND_PID" 2>/dev/null || true
     kill "$BACKEND_PID" 2>/dev/null || true
   fi
 }
 trap cleanup EXIT INT TERM;
 
-# ---- Backend -----------------------------------------------------------------
 if [[ "$MODE" != "frontend" ]]; then
   [[ -f "$BACKEND_APP/main.py" ]] || { echo "error: backend not found at '$BACKEND_APP' (set BACKEND_DIR)" >&2; exit 1; }
 
@@ -91,7 +90,6 @@ if [[ "$MODE" != "frontend" ]]; then
     touch "$STAMP"
   fi
 
-  # Precedence: .env.local > .env
   load_env "$BACKEND_DIR/.env"
   load_env "$BACKEND_DIR/.env.local"
   for required in DATABASE_URL SECRET_KEY DATA_ENCRYPTION_KEY; do
@@ -111,9 +109,7 @@ EOF
   if [[ "$SECRET_KEY" == "$DATA_ENCRYPTION_KEY" ]]; then
     echo "error: DATA_ENCRYPTION_KEY must be different from SECRET_KEY" >&2; exit 1
   fi
-  # Password-reset links should point at the local frontend, not production.
   export APP_BASE_URL="http://localhost:$WEB_PORT"
-  # The backend logs emoji at startup; non-UTF-8 consoles (Git Bash on Windows) would crash.
   export PYTHONUTF8=1
 
   echo "[backend] http://localhost:$API_PORT  (docs: /docs)"
@@ -121,7 +117,6 @@ EOF
   BACKEND_PID=$!
 fi
 
-# ---- Frontend ----------------------------------------------------------------
 if [[ "$MODE" != "backend" ]]; then
   require npm "Install Node.js 20+ from https://nodejs.org/"
   cd "$FRONTEND_DIR"

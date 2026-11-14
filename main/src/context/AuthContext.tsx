@@ -29,7 +29,6 @@ type AuthContextValue = {
   user: AuthUser | null;
   token: string;
   isReady: boolean;
-  /** Set when the last session ended because the server rejected its token. */
   sessionNotice: string | null;
   clearSessionNotice: () => void;
   login: (payload: LoginPayload) => Promise<string>;
@@ -89,8 +88,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await authApi.register(account);
       const sessionToken = await login({ username: account.username, password: account.password });
       if (photo) {
-        // The photo is accepted only from an authenticated user; a failure here
-        // shouldn't undo a successful sign-up.
         try {
           const res = await authApi.updateProfile({
             username: account.username,
@@ -103,7 +100,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(profile);
           }
         } catch {
-          // Leave the account without a photo; the profile page can add one later.
         }
       }
     },
@@ -114,7 +110,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (payload: ProfileUpdatePayload) => {
       const res = await authApi.updateProfile(payload);
       const profile = res.user as AuthUser | undefined;
-      // A password change revokes old sessions; the server returns a fresh token.
       const nextToken = res.token ?? token;
       if (profile) {
         persist(profile, nextToken);

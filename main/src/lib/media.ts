@@ -1,9 +1,7 @@
-// Mirrors IMAGE_MAX_BYTES / allowed types in the backend's models.py.
 export const IMAGE_MAX_BYTES = 500_000;
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 const IMAGE_TYPES = new Set(IMAGE_ACCEPT.split(","));
 
-/** Validate an uploaded image and resolve to its data URL, or reject with a user-facing message. */
 export function readImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!IMAGE_TYPES.has(file.type)) {

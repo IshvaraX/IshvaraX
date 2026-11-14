@@ -119,8 +119,6 @@ const SetNewPassword = ({
     }
   }, []);
 
-  // Links from the email land here with ?token=…; verify immediately so the user
-  // sees whether the link is still good before typing a password.
   useEffect(() => {
     setToken(initialToken);
     if (initialToken) verify(initialToken);

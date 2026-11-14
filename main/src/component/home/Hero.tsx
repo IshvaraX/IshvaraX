@@ -24,7 +24,6 @@ const PLATFORM_LABEL: Record<ProductPlatform, string> = {
   desktop: "Desktop",
 };
 
-// Product tiles cycle through two accents and neutrals so the stat tile stays the focal point.
 const PRODUCT_TONES = [
   "bg-inverse-surface text-inverse-on-surface",
   "bg-surface-container-highest text-on-surface",
